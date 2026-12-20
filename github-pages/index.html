@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flying Circus — Приборная панель</title>
+	<style>
+		div.instrument_panel { background-image: url("./instrument_panel.rus.png") !important; }
+		div.engine { background-image: url("./engine-rus.png") !important; }
+		div.weapon { background-image: url("./weapon-rus.png") !important; }
+		.move_reference .move_title { font-weight: bold; }
+		.move_reference .move_even, .move_reference .move_odd { height: auto; white-space: normal; }
+	</style>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#252122;--red:#992f20;--paper:#f6f3ed;--line:#cdc7bc}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 'Segoe UI',Arial,sans-serif}
+main{max-width:1165px;margin:auto;padding:0 20px 44px}
+header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header{border-bottom:3px double var(--ink);padding:18px 0 13px}
+h1,h2,h3{font-family:Georgia,serif;margin:0;line-height:1.15}
+h1{font-size:32px;letter-spacing:-1px}h1 i{color:var(--red)}
+nav{gap:24px}a{color:inherit;text-decoration:none;font-size:15px;font-weight:600}a:hover{color:var(--red);text-decoration:underline}
+section{margin-top:24px;scroll-margin:14px}h2{font-size:24px}h3{font-size:19px}
+.row{margin-bottom:10px}.readouts{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px}.readouts b,[data-stat]{color:var(--red);font-variant-numeric:tabular-nums}
+.status{color:#605748;font-size:13px}.scroll{overflow-x:auto;background:white}.instrument_panel,.engine,.weapon{position:relative;background:no-repeat 0 0 white}
+.instrument_panel{width:1125px;height:792px}.engine{width:554px;height:322px}.weapon{width:561px;height:347px}
+input,textarea,.selector,.dial{position:absolute;border:none;background:transparent;padding:1px 3px;color:#163452;font:17px/1.15 'Segoe UI',Arial,sans-serif;outline-offset:-2px}
+input:hover,textarea:hover{background:#3673bb13}input:focus,textarea:focus{background:#fffef6;outline:2px solid var(--red)}
+input[type=number]{appearance:textfield;text-align:center;font-weight:600}input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none;margin:0}
+.big_number{font-size:21px}.altitude,.airspeed{background:white;border-radius:6px;box-shadow:0 0 0 1px #383232}
+textarea{resize:none;font-size:15px}.kills{transform:rotate(9deg)}.max_bomb_load{font-size:12px;background:white;text-align:center}.max_bomb_load:placeholder-shown:not(:focus){background:transparent}.engine_notes{background:white;font-size:14px}.ideal_altitide,.jam{text-align:center}
+button{cursor:pointer;background:var(--ink);color:white;padding:8px 14px;font:600 15px 'Segoe UI',Arial,sans-serif;border:0;border-radius:3px}
+button:hover{background:var(--red)}.selector{cursor:pointer;padding:0;border-radius:0}.selector:hover{background:#ffbb3260}.selector[aria-pressed=true]{background:#e99a2129;box-shadow:inset 0 0 0 3px #b74c19}
+.load[aria-pressed=true]::after{content:'';display:block;margin-left:10px;width:20px;height:20px;border-radius:50%;background:var(--red);border:2px solid white}.load[aria-pressed=true]{box-shadow:none;background:none}
+.g[aria-pressed=true]{background:#c94f2545}.dial{padding:0;border-radius:50%}.dial:hover{background:#cb662217}
+.hand{position:absolute;height:4px;transform-origin:left center;pointer-events:none;background:#1f1a19;box-shadow:0 0 0 1px #fff}.short{background:var(--red)}
+.caption{font-size:14px;margin:9px 0;color:#5e534a}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,550px),1fr));gap:18px 3px;align-items:start}
+article{background:white;min-width:0}article .row{background:#eae6dc;padding:7px 14px;margin:0}article .scroll>div{margin:auto}
+.remove{padding:4px 8px;background:none;color:var(--red);font-size:14px}.remove:hover{color:white}
+.move_reference{column-count:2;column-gap:20px}.move_reference>div{break-inside:avoid;padding:9px 12px}.move_reference>div:not([class]){padding:0;height:10px}.move_title{display:block;font: bold 18px Georgia,serif;margin-bottom:4px}.move_odd{background:#eae6dc}
+footer{border-top:3px double var(--ink);margin-top:20px;padding-top:15px}
+@media(max-width:850px){main{padding:0 10px 32px}.move_reference{column-count:1}nav{gap:14px}.readouts{gap:8px}h1{font-size:27px}}
+@media print{header nav,footer,.remove,.actions,.caption{display:none}.scroll{overflow:visible}body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}article,.instrument_panel{break-inside:avoid}@page{size:A4 landscape;margin:8mm}.instrument_panel{zoom:.8}}
+</style>
+</head>
+<body>
+<main id="top">
+<header><h1>Flying <i>Circus</i></h1><nav><a href="#panel">Приборы</a><a href="#cards">Двигатели и оружие</a><a href="#moves">Памятка</a></nav></header>
+<section id="panel">
+<div class="row"><h2>Приборная панель</h2><div class="readouts"><span>Фактор высоты: <b data-stat="altitudeFactor"></b></span><span>Фактор Скорости: <b data-stat="speedFactor"></b></span><span>Нагрузка: <b data-stat="g"></b></span></div></div>
+<div class="scroll"><div class="instrument_panel">
+<input type="number" style="left:156px;top:169px;width:62px;height:30px" class="big_number altitude" aria-label="Высота" title="Высота">
+<input type="number" style="left:909px;top:169px;width:62px;height:30px" class="big_number airspeed" aria-label="Скорость" title="Скорость">
+<input type="number" style="left:392px;top:291px;width:55px;height:33px" class="fuel" aria-label="Топливо" title="Топливо">
+<input type="number" style="left:1022px;top:336px;width:57px;height:46px" class="big_number dropoff" aria-label="Разгон" title="Разгон">
+<input type="number" style="left:109px;top:425px;width:58px;height:26px" class="big_number visibility" aria-label="Видимость" title="Видимость">
+<input type="number" style="left:57px;top:468px;width:48px;height:30px" class="big_number energy_loss" aria-label="Потеря Энергии" title="Потеря Энергии">
+<input type="number" style="left:176px;top:468px;width:44px;height:30px" class="big_number turn_bleed" aria-label="Цена маневра" title="Цена маневра">
+<input type="number" style="left:108px;top:526px;width:56px;height:27px" class="big_number stability" aria-label="Стабильность" title="Стабильность">
+<input type="number" style="left:258px;top:464px;width:57px;height:37px" class="big_number stress" aria-label="Стресс" title="Стресс">
+<input type="number" style="left:58px;top:603px;width:56px;height:39px" class="big_number escape" aria-label="Побег" title="Побег">
+<input type="number" style="left:58px;top:682px;width:56px;height:42px" class="big_number crash" aria-label="Посадка" title="Посадка">
+<input type="number" style="left:158px;top:620px;width:55px;height:28px" class="big_number current_toughness" aria-label="Текущая Прочность" title="Текущая Прочность">
+<input type="number" style="left:231px;top:620px;width:55px;height:28px" class="big_number max_toughness" aria-label="Максимальная Прочность" title="Максимальная Прочность">
+<input type="number" style="left:158px;top:691px;width:55px;height:28px" class="big_number current_strain" aria-label="Текущая Целостность" title="Текущая Целостность">
+<input type="number" style="left:231px;top:691px;width:55px;height:28px" class="big_number max_strain" aria-label="Целостность" title="Целостность">
+<textarea style="left:819px;top:502px;width:218px;height:196px" class="kills" aria-label="Сбито" title="Сбито"
+			></textarea>
+<input style="left:338px;top:538px;width:366px;height:22px" class="text armor" aria-label="Броня" title="Броня"
+		>
+<input style="left:591px;top:564px;width:95px;height:17px" class="text max_bomb_load" aria-label="Макс. масса бомб" title="Макс. масса бомб"
+		>
+<textarea style="left:337px;top:675px;width:369px;height:54px" class="notes" aria-label="Заметки" title="Заметки"
+		></textarea>
+<input type="number" style="left:469px;top:65.0px;width:56px;height:34px" class="number full_load_boost" aria-label="Ускорение — Полный груз" title="Ускорение — Полный груз">
+<input type="number" style="left:530px;top:65.0px;width:56px;height:34px" class="number full_load_handling" aria-label="Управляемость — Полный груз" title="Управляемость — Полный груз">
+<input type="number" style="left:591px;top:65.0px;width:56px;height:34px" class="number full_load_climb" aria-label="Подъем — Полный груз" title="Подъем — Полный груз">
+<input type="number" style="left:652px;top:65.0px;width:56px;height:34px" class="number full_load_stall" aria-label="Завал — Полный груз" title="Завал — Полный груз">
+<input type="number" style="left:713px;top:65.0px;width:56px;height:34px" class="number full_load_speed" aria-label="Макс. скорость — Полный груз" title="Макс. скорость — Полный груз">
+<input type="number" style="left:469px;top:104.5px;width:56px;height:34px" class="number half_fuel_bombs_boost" aria-label="Ускорение — ½ топлива, бомбы" title="Ускорение — ½ топлива, бомбы">
+<input type="number" style="left:530px;top:104.5px;width:56px;height:34px" class="number half_fuel_bombs_handling" aria-label="Управляемость — ½ топлива, бомбы" title="Управляемость — ½ топлива, бомбы">
+<input type="number" style="left:591px;top:104.5px;width:56px;height:34px" class="number half_fuel_bombs_climb" aria-label="Подъем — ½ топлива, бомбы" title="Подъем — ½ топлива, бомбы">
+<input type="number" style="left:652px;top:104.5px;width:56px;height:34px" class="number half_fuel_bombs_stall" aria-label="Завал — ½ топлива, бомбы" title="Завал — ½ топлива, бомбы">
+<input type="number" style="left:713px;top:104.5px;width:56px;height:34px" class="number half_fuel_bombs_speed" aria-label="Макс. скорость — ½ топлива, бомбы" title="Макс. скорость — ½ топлива, бомбы">
+<input type="number" style="left:469px;top:144.0px;width:56px;height:34px" class="number full_fuel_no_bombs_boost" aria-label="Ускорение — Полный бак, без бомб" title="Ускорение — Полный бак, без бомб">
+<input type="number" style="left:530px;top:144.0px;width:56px;height:34px" class="number full_fuel_no_bombs_handling" aria-label="Управляемость — Полный бак, без бомб" title="Управляемость — Полный бак, без бомб">
+<input type="number" style="left:591px;top:144.0px;width:56px;height:34px" class="number full_fuel_no_bombs_climb" aria-label="Подъем — Полный бак, без бомб" title="Подъем — Полный бак, без бомб">
+<input type="number" style="left:652px;top:144.0px;width:56px;height:34px" class="number full_fuel_no_bombs_stall" aria-label="Завал — Полный бак, без бомб" title="Завал — Полный бак, без бомб">
+<input type="number" style="left:713px;top:144.0px;width:56px;height:34px" class="number full_fuel_no_bombs_speed" aria-label="Макс. скорость — Полный бак, без бомб" title="Макс. скорость — Полный бак, без бомб">
+<input type="number" style="left:469px;top:183.5px;width:56px;height:34px" class="number half_fuel_no_bombs_boost" aria-label="Ускорение — ½ топлива, без бомб" title="Ускорение — ½ топлива, без бомб">
+<input type="number" style="left:530px;top:183.5px;width:56px;height:34px" class="number half_fuel_no_bombs_handling" aria-label="Управляемость — ½ топлива, без бомб" title="Управляемость — ½ топлива, без бомб">
+<input type="number" style="left:591px;top:183.5px;width:56px;height:34px" class="number half_fuel_no_bombs_climb" aria-label="Подъем — ½ топлива, без бомб" title="Подъем — ½ топлива, без бомб">
+<input type="number" style="left:652px;top:183.5px;width:56px;height:34px" class="number half_fuel_no_bombs_stall" aria-label="Завал — ½ топлива, без бомб" title="Завал — ½ топлива, без бомб">
+<input type="number" style="left:713px;top:183.5px;width:56px;height:34px" class="number half_fuel_no_bombs_speed" aria-label="Макс. скорость — ½ топлива, без бомб" title="Макс. скорость — ½ топлива, без бомб">
+<input type="number" style="left:469px;top:223.0px;width:56px;height:34px" class="number empty_boost" aria-label="Ускорение — Пустой" title="Ускорение — Пустой">
+<input type="number" style="left:530px;top:223.0px;width:56px;height:34px" class="number empty_handling" aria-label="Управляемость — Пустой" title="Управляемость — Пустой">
+<input type="number" style="left:591px;top:223.0px;width:56px;height:34px" class="number empty_climb" aria-label="Подъем — Пустой" title="Подъем — Пустой">
+<input type="number" style="left:652px;top:223.0px;width:56px;height:34px" class="number empty_stall" aria-label="Завал — Пустой" title="Завал — Пустой">
+<input type="number" style="left:713px;top:223.0px;width:56px;height:34px" class="number empty_speed" aria-label="Макс. скорость — Пустой" title="Макс. скорость — Пустой">
+<input style="left:337px;top:372.0px;width:182px;height:25px" class="text vital_part_1" aria-label="Компонент 1" title="Компонент 1"
+			>
+<input style="left:337px;top:399.4px;width:182px;height:25px" class="text vital_part_2" aria-label="Компонент 2" title="Компонент 2">
+<input style="left:337px;top:426.8px;width:182px;height:25px" class="text vital_part_3" aria-label="Компонент 3" title="Компонент 3">
+<input style="left:337px;top:454.2px;width:182px;height:25px" class="text vital_part_4" aria-label="Компонент 4" title="Компонент 4">
+<input style="left:337px;top:481.6px;width:182px;height:25px" class="text vital_part_5" aria-label="Компонент 5" title="Компонент 5">
+<input style="left:525px;top:372.0px;width:182px;height:25px" class="text vital_part_6" aria-label="Компонент 6" title="Компонент 6">
+<input style="left:525px;top:399.4px;width:182px;height:25px" class="text vital_part_7" aria-label="Компонент 7" title="Компонент 7">
+<input style="left:525px;top:426.8px;width:182px;height:25px" class="text vital_part_8" aria-label="Компонент 8" title="Компонент 8">
+<input style="left:525px;top:454.2px;width:182px;height:25px" class="text vital_part_9" aria-label="Компонент 9" title="Компонент 9">
+<input style="left:525px;top:481.6px;width:182px;height:25px" class="text vital_part_10" aria-label="Компонент 10" title="Компонент 10">
+<input style="left:337px;top:591.0px;width:182px;height:25px" class="text ordinance_1" aria-label="Загрузка 1" title="Загрузка 1"
+		>
+<input style="left:337px;top:618.4px;width:182px;height:25px" class="text ordinance_2" aria-label="Загрузка 2" title="Загрузка 2">
+<input style="left:525px;top:591.0px;width:182px;height:25px" class="text ordinance_3" aria-label="Загрузка 3" title="Загрузка 3">
+<input style="left:525px;top:618.4px;width:182px;height:25px" class="text ordinance_4" aria-label="Загрузка 4" title="Загрузка 4">
+</div></div>
+<p class="caption">Выберите деления на циферблатах или введите числа в центре. Слева от таблицы выберите строку загрузки. На шкалах Прочности и Целостности слева указано текущее значение, справа — максимальное.</p>
+</section>
+<section id="cards">
+<div class="row"><h2>Двигатели и оружие</h2><div class="actions"><button id="add-engine">+ Добавить двигатель</button> <button id="add-weapon">+ Добавить оружие</button></div></div>
+<div class="cards"></div>
+</section>
+<template id="engine"><div class="engine">
+<input type="number" style="left:104px;top:161px;width:41px;height:31px" class="big_number rpm" aria-label="Обороты" title="Обороты">
+<input type="number" style="left:420px;top:161px;width:41px;height:31px" class="big_number wear" aria-label="Износ" title="Износ">
+<input type="number" style="left:169px;top:46px;width:99px;height:21px" class="number reliability" aria-label="Надежность" title="Надежность">
+<input style="left:274px;top:46px;width:99px;height:21px" class="text ideal_altitide" aria-label="Идеальная Высота" title="Идеальная Высота"
+			placeholder="0 - 29">
+<input type="number" style="left:378px;top:46px;width:99px;height:21px" class="number overspeed" aria-label="Сверхскорость" title="Сверхскорость">
+<input style="left:169px;top:72px;width:309px;height:23px" class="text engine_notes" aria-label="Заметки о двигателе" title="Заметки о двигателе"
+			>
+</div></template>
+<template id="weapon"><div class="weapon">
+<input style="left:48px;top:103px;width:258px;height:34px" class="text weapon_type" aria-label="Тип оружия" title="Тип оружия"
+			>
+<input type="number" style="left:47px;top:170px;width:123px;height:22px" class="number ammo" aria-label="Боеприпасы" title="Боеприпасы">
+<input type="number" style="left:176px;top:170px;width:54px;height:22px" class="number ap" aria-label="Бронепробитие (ББ)" title="Бронепробитие (ББ)">
+<input style="left:235px;top:170px;width:71px;height:22px" class="text jam" aria-label="Клин" title="Клин">
+<textarea style="left:74px;top:290px;width:430px;height:49px" class="weapon_tags" aria-label="Теги оружия" title="Теги оружия"
+			></textarea>
+<input type="number" style="left:141px;top:231.0px;width:86px;height:22px" class="number knife_hits" aria-label="Попадания — В упор" title="Попадания — В упор">
+<input type="number" style="left:234px;top:231.0px;width:86px;height:22px" class="number close_hits" aria-label="Попадания — Ближняя" title="Попадания — Ближняя">
+<input type="number" style="left:327px;top:231.0px;width:86px;height:22px" class="number long_hits" aria-label="Попадания — Дальняя" title="Попадания — Дальняя">
+<input type="number" style="left:420px;top:231.0px;width:86px;height:22px" class="number extreme_hits" aria-label="Попадания — Предельная" title="Попадания — Предельная">
+<input type="number" style="left:141px;top:257.5px;width:86px;height:22px" class="number knife_damage" aria-label="Урон — В упор" title="Урон — В упор">
+<input type="number" style="left:234px;top:257.5px;width:86px;height:22px" class="number close_damage" aria-label="Урон — Ближняя" title="Урон — Ближняя">
+<input type="number" style="left:327px;top:257.5px;width:86px;height:22px" class="number long_damage" aria-label="Урон — Дальняя" title="Урон — Дальняя">
+<input type="number" style="left:420px;top:257.5px;width:86px;height:22px" class="number extreme_damage" aria-label="Урон — Предельная" title="Урон — Предельная">
+</div></template>
+<section id="moves">
+<div class="row"><h2>Памятка пилота</h2><span class="status" id="load-name"></span></div>
+<div class="move_reference">
+		<div class="move_odd"><span class="move_title">Разогнаться по прямой</span> Скорость → Макс. скорость (<b data-stat="currentMaxSpeed">—</b>); Нагрузка → 0; +1 оборот. Вне опасности выйдите из боя, в гуще боя вы уязвимы.</div>
+		<div class="move_even"><span class="move_title">Изменить высоту: набор</span> Обменяйте 5 Скорости на 1 Высоты.</div>
+		<div class="move_odd"><span class="move_title">Изменить высоту: равномерный набор</span> Скорость → Завал (<b data-stat="currentStall">—</b>). При следующем действии увеличьте Высоту в пределах параметра «Подъем» (<b data-stat="currentClimb">—</b>); +1 оборот.</div>
+		<div class="move_even"><span class="move_title">Вне пикирования</span> Если Скорость выше Макс. скорости (<b data-stat="currentMaxSpeed">—</b>), вычтите Потерю Энергии (<b data-stat="energy_loss">—</b>), но не снижайте Скорость ниже Макс. скорости (<b data-stat="currentMaxSpeed">—</b>).</div>
+		<div class="move_odd"><span class="move_title">Изменить высоту: пикирование</span> Обменяйте 1 Высоты на 3 Скорости. Можно превысить Макс. скорость (<b data-stat="currentMaxSpeed">—</b>).</div>
+		<div class="move_even"><span class="move_title">Выйти из пике</span> Прибавьте к Нагрузке Фактор Скорости (<b data-stat="speedFactor">—</b>). За каждую потраченную единицу Высоты уменьшите получаемую Нагрузку на 1.</div>
+		<div class="move_odd"><span class="move_title">Запредельная нагрузка</span> Если Нагрузка &gt; <b data-stat="overstrain">—</b>, получите Урон. Если самолёт уцелел, сбросьте Нагрузку до <b data-stat="overstrain">—</b>.</div>
+		<div class="move_even"><span class="move_title">Сверхскорость</span> Если Скорость выше Сверхскорости (<b data-stat="overspeed">—</b>), добавьте 1 оборот и ещё по 1 за каждые 5 Скорости сверх порога.</div>
+		<div class="move_odd"><span class="move_title">Ускорение</span> Прибавьте к Скорости Ускорение (<b data-stat="currentBoost">—</b>). Если Скорость ниже Разгона (<b data-stat="dropoff">—</b>), прибавьте вместо этого удвоенное Ускорение (2 × <b data-stat="currentBoost">—</b>). Добавьте 1 оборот.</div>
+		<div class="move_even"><span class="move_title">Сбросить газ</span> При оборотах выше 7 снизьте Скорость до Макс. скорости (<b data-stat="currentMaxSpeed">—</b>) или ниже. Проверьте Износ. Обороты → 0; Нагрузка → 0. Ведущий делает жёсткий ход.</div>
+		<div class="move_odd"><span class="move_title">Завал / Штопор</span> При потере управления или если Скорость ниже значения Завала (<b data-stat="currentStall">—</b>), попробуйте восстановить управление либо сделайте последний ход и примите последствия.</div>
+		<div class="move_even"><span class="move_title">Восстановить управление</span> Бросьте +Спок. Потратьте Энергию на восстановление управления в зависимости от результата.</div>
+		<div class="move_odd"><span class="move_title">Столкновение</span> Оба самолёта получают Урон: по 1d20 за единицу Фактора Скорости более быстрого самолёта. Если Фактор Скорости равен 0, бросьте 1d10.</div>
+		<div>&nbsp;</div>
+		<div class="move_odd"><span class="move_title">Схватка! Атака или преследование</span> +Креп +Маневренность.<br>Уменьшите Скорость (<b data-stat="airspeed">—</b>) на сумму Цены маневра (<b data-stat="turn_bleed">—</b>) и Фактора Скорости (<b data-stat="speedFactor">—</b>).</div>
+		<div class="move_even"><span class="move_title">Схватка! Уход, приманка или защита</span> +Зорк +Маневренность.<br>Уменьшите Скорость (<b data-stat="airspeed">—</b>) на сумму Цены маневра (<b data-stat="turn_bleed">—</b>) и Фактора Скорости (<b data-stat="speedFactor">—</b>).</div>
+		<div class="move_odd"><span class="move_title">Схватка! Поменяться ролями</span> +Дерз +Маневренность.<br>Уменьшите Скорость (<b data-stat="airspeed">—</b>) на сумму Цены маневра (<b data-stat="turn_bleed">—</b>) и Фактора Скорости (<b data-stat="speedFactor">—</b>).</div>
+		<div class="move_even"><span class="move_title">Бонус Маневренности</span> Если ваша Управляемость выше, получите +1 и ещё +1 за каждые 10 разницы. Если ниже, получите −1 и ещё −1 за каждые 10 разницы.</div>
+		<div class="move_odd"><span class="move_title">Затянуть вираж</span> За каждую дополнительно уплаченную Цену маневра (<b data-stat="turn_bleed">—</b>) получите +1. Прибавьте к Нагрузке Фактор Скорости (<b data-stat="speedFactor">—</b>) и ещё 1 за каждые 10 дополнительно потраченной Скорости.</div>
+		<div class="move_even"><span class="move_title">Открыть огонь</span> Бросьте +Креп, потратьте Боеприпасы и определите Дистанцию.</div>
+		<div class="move_odd"><span class="move_title">Принять огонь</span> Бросьте −Зорк.</div>
+		<div class="move_even"><span class="move_title">Не сворачивать с курса</span> Бросьте +Спок.</div>
+		<div class="move_odd"><span class="move_title">Взять на прицел</span> Тщательно прицелившись, выберите 1 вариант, затем выполните ход «Открыть огонь».</div>
+		<div class="move_even"><span class="move_title">Уклониться от опасности</span> Бросьте +Зорк.</div>
+		<div class="move_odd"><span class="move_title">Погоня!</span> Сравните Скорости самолётов.</div>
+		<div class="move_even"><span class="move_title">Прикрытие</span> Получите 1 запас. Потратьте его, чтобы защитить товарища.</div>
+		<div>&nbsp;</div>
+		<div class="move_odd"><span class="move_title">Покинуть самолёт</span> Назовите ведущему одну вещь, которую берёте с собой, и бросьте +Спок +Побег (<b data-stat="plane_escape">—</b>).</div>
+		<div class="move_even"><span class="move_title">Падение</span> Бросьте +Спок +Приземление (<b data-stat="crash">—</b>).</div>
+	</div>
+</section>
+<footer><span class="status" role="status" id="saved"></span><a href="#top">К приборам ↑</a></footer>
+</main>
+<script>
+'use strict';
+const panel=document.querySelector('.instrument_panel'), cards=document.querySelector('.cards');
+const statusLine=document.querySelector('#saved');
+const key='flying-circus.ru.v1:'+location.pathname;
+const loads={full_load:'Полный груз',half_fuel_bombs:'½ топлива, бомбы',full_fuel_no_bombs:'Полный бак, без бомб',half_fuel_no_bombs:'½ топлива, без бомб',empty:'Пустой'};
+let state={};
+try {state=JSON.parse(localStorage.getItem(key)) || {}} catch {statusLine.textContent='Не удалось прочитать сохранение.'}
+let load=Object.hasOwn(loads,state.load)?state.load:'full_load',g=Number(state.g)||0;
+const fields=root=>Array.from(root.querySelectorAll('input,textarea'));
+const fieldKey=el=>el.classList[el.classList.length-1];
+function read(root){return Object.fromEntries(fields(root).map(el=>[fieldKey(el),el.value]))}
+function fill(root,values={}){for(const el of fields(root)) el.value=values[fieldKey(el)]??''}
+function save(){
+ const data={load,g,panel:read(panel),cards:Array.from(cards.children,el=>({kind:el.dataset.kind,values:read(el)}))};
+ try{localStorage.setItem(key,JSON.stringify(data));statusLine.textContent='Изменения сохранены в этом браузере.'}
+ catch{statusLine.textContent='Сохранение недоступно. При закрытии страницы изменения будут потеряны.'}
+}
+function update(){
+ const p=read(panel), active=panel.querySelector('.'+load+'_speed');
+ const factor=v=>v===''?'—':Math.floor(Number(v)/10);
+ const stats={...p,g,speedFactor:factor(p.airspeed),altitudeFactor:factor(p.altitude),overstrain:factor(p.current_strain||p.max_strain),plane_escape:p.escape,
+   overspeed:Array.from(cards.querySelectorAll('.overspeed'),el=>el.value).filter(Boolean).join(' / ')};
+ for(const stat of ['MaxSpeed','Stall','Boost','Climb'])stats['current'+stat]=p[load+'_'+(stat==='MaxSpeed'?'speed':stat.toLowerCase())];
+ document.querySelectorAll('[data-stat]').forEach(el=>{const v=stats[el.dataset.stat];el.textContent=v===''||v==null?'—':v});
+ document.querySelector('#load-name').textContent='Загрузка: '+loads[load];
+ panel.querySelectorAll('.load').forEach(el=>el.setAttribute('aria-pressed',el.value===load));
+ panel.querySelectorAll('.g').forEach(el=>el.setAttribute('aria-pressed',Number(el.value)===g));
+ for(const name of Object.keys(loads))for(const field of ['speed','climb','handling','boost','stall']){
+   panel.querySelector('.'+name+'_'+field).style.backgroundColor=name===load?'#f7e6c6':'';
+ }
+ document.querySelectorAll('.hand').forEach(el=>{
+   const value=Number(p[el.dataset.dial]),digit=el.classList.contains('short')?Math.floor(value/10)%10:value%10;
+   el.style.transform=`rotate(${digit*36-90}deg)`;
+ });
+}
+function changed(){update();save()}
+function overlay(root,tag,cls,x,y,w,h){
+ const el=document.createElement(tag);el.className=cls;
+ el.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+ root.append(el);return el;
+}
+function button(label,value,cls,box,action){
+ const el=overlay(panel,'button','selector '+cls,...box);
+ el.value=value;el.title=label;el.setAttribute('aria-label',label);el.onclick=()=>{action(value);changed()};
+}
+Object.keys(loads).forEach((name,i)=>button(loads[name],name,'load',[341,62+i*39.5,126,39.5],v=>load=v));
+for(let i=0;i<=10;i++)button('Нагрузка: '+i,i,'g',[724,296+(10-i)*38.45,64,38],v=>g=v);
+function dial(root,name,x,y,radius){
+ const el=overlay(root,'div','dial',x-radius,y-radius,2*radius,2*radius);
+ const input=root.querySelector('.'+name);
+ el.title=input.title;
+ input.style.zIndex=2;
+ if(root===panel){
+   for(const len of [130,60]){
+     const hand=overlay(root,'span','hand'+(len===60?' short':''),x,y-2,len,4);hand.dataset.dial=name;
+   }
+ }
+ el.onclick=ev=>{
+   const box=el.getBoundingClientRect(),dx=ev.clientX-box.left-radius,dy=ev.clientY-box.top-radius;
+   const digit=(Math.round(Math.atan2(dx,-dy)*5/Math.PI)+10)%10;
+   const current=Math.max(0,Math.trunc(Number(input.value)));
+   if(root===panel)input.value=Math.hypot(dx,dy)<70?digit*10+current%10:Math.floor(current/10)*10+digit;
+   else input.value=digit;
+   changed();
+ };
+}
+function refreshNumbers(){
+ const counts={engine:0,weapon:0};
+ for(const a of cards.children){const kind=a.dataset.kind;const label=(kind==='engine'?'Двигатель':'Орудийная система')+' № '+(++counts[kind]);
+ a.querySelector('h3').textContent=label;a.querySelector('button').setAttribute('aria-label','Удалить: '+label)}
+}
+function add(kind,values){
+ if(!['weapon','engine'].includes(kind))return;
+ const article=document.createElement('article');article.dataset.kind=kind;
+ article.innerHTML='<div class="row"><h3></h3><button class="remove">Удалить</button></div><div class="scroll"></div>';
+ const card=document.getElementById(kind).content.firstElementChild.cloneNode(true);
+ article.lastElementChild.append(card);cards.append(article);
+ fill(card,values);
+ if(kind==='engine'){
+   card.querySelector('.engine_notes').placeholder='Заметки';
+   dial(card,'rpm',125,177,83);dial(card,'wear',441,177,83);
+ }
+ article.querySelector('button').onclick=()=>{
+   if(fields(card).some(el=>el.value!=='')&&!confirm('Удалить заполненную карточку?'))return;
+   article.remove();refreshNumbers();changed();
+ };
+ refreshNumbers();return article;
+}
+fill(panel,state.panel);
+dial(panel,'altitude',188,184,134);dial(panel,'airspeed',940,184,134);
+for(const item of state.cards??[{kind:'engine'},{kind:'weapon'}])add(item.kind,item.values);
+for(const kind of ['engine','weapon'])document.getElementById('add-'+kind).onclick=()=>{
+ const el=add(kind);changed();el.scrollIntoView({block:'nearest'});fields(el)[0].focus({preventScroll:true});
+};
+document.addEventListener('input',changed);update();
+</script>
+</body></html>
